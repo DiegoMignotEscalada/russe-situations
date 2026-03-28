@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Русский — Situations</title>
+<meta name="theme-color" content="#0a0a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Situations RU">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%E2%80%94%20Situations%22%2C%22short_name%22%3A%22Situations%20RU%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0a0f%22%2C%22theme_color%22%3A%22%230a0a0f%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Crect%20width%3D'100'%20height%3D'100'%20rx%3D'20'%20fill%3D'%230a0a0f'%2F%3E%3Ctext%20y%3D'78'%20x%3D'15'%20font-size%3D'75'%20font-family%3D'Georgia%2Cserif'%20fill%3D'%234caf7a'%3E%D0%A4%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--bg4:#22222e;
+  --text:#e8e8f0;--text-muted:#7a7a9a;--text-dim:#4a4a6a;
+  --gold:#c9a84c;--gold-light:#e8c870;--gold-dim:#7a6030;
+  --green:#4caf7a;--red:#e05555;--blue:#5588e0;--purple:#9966cc;
+  --radius:12px;--radius-sm:8px;--font-mono:'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Georgia',serif;min-height:100vh;max-width:500px;margin:0 auto;padding-bottom:40px;}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--bg4);}
+.header-title{font-family:var(--font-mono);font-size:11px;letter-spacing:3px;color:var(--text-muted);}
+.score-badge{background:var(--bg3);border:1px solid var(--bg4);border-radius:20px;padding:5px 12px;font-family:var(--font-mono);font-size:12px;display:flex;gap:8px;}
+.sc-r{color:var(--green);}.sc-w{color:var(--red);}
+/* TABS */
+.tabs{display:flex;padding:10px 12px 0;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:8px 14px;border-radius:20px;border:1px solid var(--bg4);background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.tab.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-light);}
+.tab-content{display:none;padding:14px 14px 20px;}
+.tab-content.active{display:block;}
+/* HOME */
+.home-hero{text-align:center;padding:18px 10px 12px;}
+.home-title{font-size:34px;color:var(--gold-light);letter-spacing:-1px;margin-bottom:4px;}
+.home-sub{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:3px;}
+.section-label{font-family:var(--font-mono);font-size:9px;letter-spacing:3px;color:var(--text-dim);margin-bottom:8px;margin-top:16px;}
+/* SITUATION GRID */
+.sit-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+.sit-btn{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1.5px solid var(--bg4);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;text-align:left;}
+.sit-btn.active{border-color:var(--gold);background:var(--gold-dim);}
+.sit-btn.active .sit-name{color:var(--gold-light);}
+.sit-emoji{font-size:20px;min-width:28px;}
+.sit-info{flex:1;}
+.sit-name{font-size:13px;color:var(--text);font-family:var(--font-mono);}
+.sit-count{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);margin-top:2px;}
+.sit-pct{font-family:var(--font-mono);font-size:10px;color:var(--green);}
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+.chip{padding:6px 13px;border-radius:20px;border:1px solid var(--bg4);background:var(--bg3);color:var(--text-muted);font-family:var(--font-mono);font-size:10px;cursor:pointer;transition:all .2s;user-select:none;}
+.chip.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-light);}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.slider-row span{font-family:var(--font-mono);font-size:12px;color:var(--gold-light);min-width:28px;text-align:right;}
+input[type=range]{flex:1;height:4px;-webkit-appearance:none;background:var(--bg4);border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--gold);border-radius:50%;cursor:pointer;}
+/* BUTTONS */
+.btn-primary{width:100%;padding:16px;background:var(--gold);color:#0a0a0f;font-family:var(--font-mono);font-size:13px;letter-spacing:2px;font-weight:700;border:none;border-radius:var(--radius);cursor:pointer;margin-top:12px;transition:opacity .15s;}
+.btn-primary:active{opacity:.8;}
+.btn-secondary{width:100%;padding:12px;background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:11px;letter-spacing:1px;border:1px solid var(--bg4);border-radius:var(--radius);cursor:pointer;margin-top:8px;}
+.btn-secondary:active{background:var(--bg3);}
+.btn-danger{width:100%;padding:10px;background:transparent;color:var(--red);font-family:var(--font-mono);font-size:10px;letter-spacing:1px;border:1px solid #441111;border-radius:var(--radius);cursor:pointer;margin-top:8px;}
+/* EXERCISE SCREEN */
+.ex-screen{padding:12px 14px;}
+.progress-bar{height:2px;background:var(--bg4);border-radius:1px;margin-bottom:12px;}
+.progress-fill{height:100%;background:var(--gold);border-radius:1px;transition:width .3s;}
+.ex-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.ex-type-badge{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;padding:4px 10px;border-radius:12px;border:1px solid var(--bg4);color:var(--text-muted);background:var(--bg3);}
+.ex-type-badge.ver{border-color:#334466;color:var(--blue);background:#111828;}
+.ex-type-badge.th{border-color:#443322;color:#cc7744;background:#1a1208;}
+.sit-tag{font-family:var(--font-mono);font-size:9px;padding:3px 8px;border-radius:10px;background:var(--bg3);color:var(--text-dim);border:1px solid var(--bg4);}
+.niveau-badge{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);}
+/* CHRONO */
+.chrono-wrap{margin-bottom:10px;}
+.chrono-bar-bg{height:3px;background:var(--bg4);border-radius:2px;}
+.chrono-bar{height:100%;border-radius:2px;transition:width 1s linear;}
+.chrono-num{font-family:var(--font-mono);font-size:10px;text-align:right;margin-top:2px;}
+/* STREAK */
+.streak-bar{display:flex;gap:4px;margin-bottom:10px;}
+.s-dot{width:8px;height:8px;border-radius:50%;background:var(--bg4);}
+.s-dot.ok{background:var(--green);}.s-dot.ko{background:var(--red);}
+/* QUESTION CARD */
+.q-card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius);padding:18px;margin-bottom:12px;}
+.phrase-ru{font-size:22px;font-weight:bold;color:var(--gold-light);line-height:1.5;margin-bottom:8px;}
+.phrase-fr{font-size:15px;color:var(--text-muted);font-style:italic;margin-bottom:8px;line-height:1.5;}
+.q-label{font-size:15px;color:var(--text);margin-top:8px;line-height:1.6;font-weight:500;}
+.note-box{background:var(--bg3);border-left:2px solid var(--gold-dim);padding:8px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-top:10px;font-size:11px;color:var(--text-dim);font-style:italic;}
+/* OPTIONS QCM */
+.options{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.opt-btn{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;text-align:left;width:100%;color:var(--text);font-size:14px;font-family:'Georgia',serif;line-height:1.4;}
+.opt-btn:active{background:var(--bg3);}
+.opt-letter{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);min-width:18px;padding-top:2px;}
+.opt-btn.correct{background:#0d2a1a;border-color:var(--green);color:var(--green);}
+.opt-btn.wrong{background:#2a0d0d;border-color:var(--red);color:var(--red);}
+.opt-btn.reveal{background:#1a2010;border-color:var(--gold);color:var(--gold-light);}
+.opt-btn:disabled{cursor:default;}
+/* INPUT COMPLÉTION */
+.trous-zone{margin-bottom:10px;}
+.trou-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.trou-label{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);min-width:60px;}
+.trou-input{flex:1;min-width:120px;padding:11px 13px;background:var(--bg2);border:1.5px solid var(--bg4);border-radius:var(--radius-sm);color:var(--text);font-size:15px;font-family:'Georgia',serif;outline:none;transition:border-color .2s;}
+.trou-input:focus{border-color:var(--gold);}
+.trou-input.correct{border-color:var(--green);background:#0d1a12;}
+.trou-input.wrong{border-color:var(--red);background:#1a0d0d;}
+.nb-mots{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);margin-left:4px;}
+/* COMPLÉTION VERSION */
+.ver-input{width:100%;padding:14px;background:var(--bg2);border:1.5px solid var(--bg4);border-radius:var(--radius-sm);color:var(--text);font-size:15px;font-family:'Georgia',serif;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.ver-input:focus{border-color:var(--gold);}
+.ver-input.correct{border-color:var(--green);background:#0d1a12;}
+.ver-input.wrong{border-color:var(--red);background:#1a0d0d;}
+/* FEEDBACK */
+.feedback{border-radius:var(--radius);padding:14px;margin-bottom:10px;border:1px solid var(--bg4);}
+.feedback.correct-fb{background:#0a1e12;border-color:#1a4a28;}
+.feedback.wrong-fb{background:#1a0a0a;border-color:#4a1a1a;}
+.fb-title{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;margin-bottom:8px;}
+.fb-title.ok{color:var(--green);}.fb-title.ko{color:var(--red);}
+.fb-body{font-size:13px;color:var(--text-muted);margin-bottom:4px;line-height:1.6;}
+.fb-body strong{color:var(--text);}
+.fb-ru{font-size:16px;color:var(--gold-light);margin-bottom:4px;}
+.fb-fr{font-size:13px;color:var(--text-muted);font-style:italic;}
+.fb-note{font-size:11px;color:var(--text-dim);font-style:italic;margin-top:8px;border-top:1px solid var(--bg4);padding-top:6px;}
+/* RESULT */
+.result-screen{padding:30px 20px;text-align:center;}
+.result-pct{font-size:72px;font-weight:bold;color:var(--gold-light);line-height:1;}
+.result-label{font-family:var(--font-mono);font-size:9px;letter-spacing:3px;color:var(--text-dim);margin-top:4px;margin-bottom:20px;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.stat-box{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius-sm);padding:14px;}
+.stat-num{font-size:28px;font-weight:bold;}
+.stat-num.ok{color:var(--green);}.stat-num.ko{color:var(--red);}
+.stat-lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:1px;color:var(--text-dim);margin-top:4px;}
+/* STATS */
+.stats-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.stats-lbl{font-family:var(--font-mono);font-size:9px;color:var(--text-muted);min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stats-bar-wrap{flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;}
+.stats-bar-fill{height:100%;border-radius:3px;transition:width .5s;}
+.stats-pct{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);min-width:32px;text-align:right;}
+/* ERRORS */
+.error-item{padding:10px 0;border-bottom:1px solid var(--bg4);}
+.error-ru{font-size:15px;color:var(--text);margin-bottom:2px;}
+.error-fr{font-size:12px;color:var(--text-muted);font-style:italic;}
+.error-meta{display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.error-sit{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);}
+.error-count{font-family:var(--font-mono);font-size:11px;color:var(--red);}
+.err-badge{background:#441111;color:var(--red);border-radius:50%;width:18px;height:18px;display:none;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:9px;margin-left:4px;}
+/* RULE BOX */
+.rule-box{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;}
+.rule-title{font-family:var(--font-mono);font-size:10px;letter-spacing:1px;color:var(--gold);margin-bottom:8px;}
+.rule-body{font-size:12px;color:var(--text-muted);line-height:1.7;}
+/* MISC */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0d2a1a;border:1px solid var(--green);color:var(--green);font-family:var(--font-mono);font-size:10px;letter-spacing:1px;padding:10px 18px;border-radius:20px;z-index:100;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;pointer-events:auto;}
+.hidden{display:none!important;}
+.empty-state{text-align:center;color:var(--text-dim);font-size:13px;padding:30px 20px;line-height:1.8;}
+.formel-tag{display:inline-block;font-family:var(--font-mono);font-size:8px;padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle;}
+.tag-formel{background:#1a1a2a;color:var(--blue);border:1px solid #334466;}
+.tag-informel{background:#1a2a1a;color:var(--green);border:1px solid #1a4a1a;}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="homeScreen">
+  <div class="header">
+    <div class="header-title">РУССКИЙ · SITUATIONS</div>
+    <div class="score-badge"><span class="sc-r">✓ <span id="scoreRight">0</span></span><span>·</span><span class="sc-w">✗ <span id="scoreWrong">0</span></span></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('tabPrat',this)">PRATIQUER</div>
+    <div class="tab" onclick="switchTab('tabListe',this)">PHRASES</div>
+    <div class="tab" onclick="switchTab('tabErr',this)">ERREURS <span class="err-badge" id="errBadge"></span></div>
+    <div class="tab" onclick="switchTab('tabStat',this)">STATS</div>
+    <div class="tab" onclick="switchTab('tabInst',this)">📱</div>
+  </div>
+
+  <div id="tabPrat" class="tab-content active">
+    <div class="home-hero">
+      <div class="home-title">Ситуации</div>
+      <div class="home-sub">300 PHRASES · 12 SITUATIONS</div>
+    </div>
+
+    <div class="section-label">SITUATIONS (sélectionne une ou plusieurs)</div>
+    <div class="sit-grid" id="sitGrid"></div>
+
+    <div class="section-label">NOMBRE DE QUESTIONS</div>
+    <div class="slider-row">
+      <input type="range" id="numQ" min="5" max="30" value="10" oninput="document.getElementById('numQV').textContent=this.value">
+      <span id="numQV">10</span>
+    </div>
+
+    <div class="section-label">TYPE D'EXERCICE</div>
+    <div class="chips">
+      <div class="chip active" data-f="ex" data-v="qcm_ver" onclick="toggleFilter(this)">QCM version</div>
+      <div class="chip active" data-f="ex" data-v="qcm_th" onclick="toggleFilter(this)">QCM thème</div>
+      <div class="chip active" data-f="ex" data-v="compl_ver" onclick="toggleFilter(this)">Complétion version</div>
+      <div class="chip active" data-f="ex" data-v="compl_th" onclick="toggleFilter(this)">Complétion thème</div>
+    </div>
+
+    <div class="section-label">NIVEAU</div>
+    <div class="chips">
+      <div class="chip active" data-f="niv" data-v="1" onclick="toggleFilter(this)">⭐ Débutant</div>
+      <div class="chip active" data-f="niv" data-v="2" onclick="toggleFilter(this)">⭐⭐ Intermédiaire</div>
+      <div class="chip active" data-f="niv" data-v="3" onclick="toggleFilter(this)">⭐⭐⭐ Avancé</div>
+    </div>
+
+    <div class="section-label">MODE</div>
+    <div class="chips">
+      <div class="chip" id="chipSRS" onclick="toggleMode('srs',this)">🧠 Répétition espacée</div>
+      <div class="chip" id="chipChrono" onclick="toggleMode('chrono',this)">⏱ Chrono</div>
+    </div>
+
+    <button class="btn-primary" onclick="startSession(false)">COMMENCER →</button>
+    <button class="btn-secondary" id="reviewBtn" style="display:none" onclick="startSession(true)">🔁 RÉVISER ERREURS →</button>
+  </div>
+
+  <div id="tabListe" class="tab-content">
+    <div id="listeContent"><div class="empty-state">Chargement...</div></div>
+  </div>
+
+  <div id="tabErr" class="tab-content">
+    <div id="errContent"><div class="empty-state">🎉 Aucune erreur !</div></div>
+  </div>
+
+  <div id="tabStat" class="tab-content">
+    <div id="statContent"><div class="empty-state">Lance une session<br>pour voir tes stats.</div></div>
+  </div>
+
+  <div id="tabInst" class="tab-content">
+    <div class="section-label">INSTALLER</div>
+    <div class="rule-box"><div class="rule-title">ANDROID (CHROME)</div><div class="rule-body">⋮ Menu → "Ajouter à l'écran d'accueil"</div></div>
+    <div class="rule-box"><div class="rule-title">IOS (SAFARI)</div><div class="rule-body">Partager → "Sur l'écran d'accueil"</div></div>
+    <div class="rule-box"><div class="rule-title">FORMEL / INFORMEL</div>
+      <div class="rule-body">
+        <span class="formel-tag tag-formel">FORMEL</span> = vous / registre soutenu<br>
+        <span class="formel-tag tag-informel">INFORMEL</span> = tu / registre familier<br>
+        Les phrases sans tag fonctionnent dans les deux contextes.
+      </div>
+    </div>
+    <button class="btn-secondary" onclick="exportData()">⬇ Exporter mes données</button>
+    <button class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆ Importer</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn-danger" onclick="resetStats()">↺ Réinitialiser</button>
+  </div>
+</div>
+
+<!-- EXERCISE SCREEN -->
+<div id="exScreen" class="hidden">
+  <div class="header">
+    <div class="header-title">РУССКИЙ · SITUATIONS</div>
+    <div class="score-badge"><span class="sc-r">✓ <span id="exR">0</span></span><span>·</span><span class="sc-w">✗ <span id="exW">0</span></span></div>
+  </div>
+  <div class="ex-screen">
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    <div class="ex-header">
+      <div class="ex-type-badge" id="exBadge">QCM</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="sit-tag" id="sitTag"></span>
+        <span class="niveau-badge" id="niveauBadge"></span>
+      </div>
+    </div>
+    <div class="chrono-wrap hidden" id="chronoWrap">
+      <div class="chrono-bar-bg"><div class="chrono-bar" id="chronoBar" style="width:100%;background:var(--green)"></div></div>
+      <div class="chrono-num" id="chronoNum">20</div>
+    </div>
+    <div class="streak-bar" id="streakBar"></div>
+    <div id="qCard"></div>
+    <div id="aZone"></div>
+    <div id="fbZone" class="hidden"></div>
+    <button class="btn-primary hidden" id="nextBtn" onclick="nextQ()">SUIVANT →</button>
+    <button class="btn-secondary hidden" id="homeBtn" onclick="goHome()">↩ Accueil</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="hidden result-screen">
+  <div class="result-pct" id="resPct">0%</div>
+  <div class="result-label">SCORE FINAL</div>
+  <div class="result-grid">
+    <div class="stat-box"><div class="stat-num ok" id="resR">0</div><div class="stat-lbl">CORRECTES</div></div>
+    <div class="stat-box"><div class="stat-num ko" id="resW">0</div><div class="stat-lbl">ERREURS</div></div>
+  </div>
+  <div id="resDetails" style="text-align:left;margin-bottom:16px;"></div>
+  <div style="font-family:var(--font-mono);font-size:13px;color:var(--gold-light);margin-bottom:20px;" id="resMsg"></div>
+  <button class="btn-primary" onclick="startSession(false)" style="margin-top:0">REJOUER →</button>
+  <button class="btn-secondary" id="replayErrBtn" style="display:none" onclick="startSession(true)">🔁 RÉVISER ERREURS</button>
+  <button class="btn-secondary" onclick="goHome()">↩ Accueil</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DONNÉES
+// ═══════════════════════════════════════════════════════════════
+const SITUATIONS = [{"id": "s1", "nom": "🤝 Se présenter", "phrases": [{"ru": "Меня зовут Антон.", "fr": "Je m'appelle Anton.", "trous": [{"mots": "зовут", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Очень приятно познакомиться.", "fr": "Enchanté de faire votre connaissance.", "trous": [{"mots": "познакомиться", "nb": 1}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Как вас зовут?", "fr": "Comment vous appelez-vous ?", "trous": [{"mots": "вас зовут", "nb": 2}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Как тебя зовут?", "fr": "Comment tu t'appelles ?", "trous": [{"mots": "тебя зовут", "nb": 2}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Я из Франции.", "fr": "Je viens de France.", "trous": [{"mots": "из Франции", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Откуда вы?", "fr": "D'où venez-vous ?", "trous": [{"mots": "Откуда вы", "nb": 2}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Я живу в Париже.", "fr": "J'habite à Paris.", "trous": [{"mots": "живу в Париже", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Сколько вам лет?", "fr": "Quel âge avez-vous ?", "trous": [{"mots": "вам лет", "nb": 2}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Мне тридцать лет.", "fr": "J'ai trente ans.", "trous": [{"mots": "тридцать лет", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я работаю врачом.", "fr": "Je travaille comme médecin.", "trous": [{"mots": "работаю врачом", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Чем вы занимаетесь?", "fr": "Quelle est votre profession ?", "trous": [{"mots": "занимаетесь", "nb": 1}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я учусь в университете.", "fr": "J'étudie à l'université.", "trous": [{"mots": "учусь в университете", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Приятно с вами познакомиться.", "fr": "C'est un plaisir de vous rencontrer.", "trous": [{"mots": "с вами познакомиться", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я давно хотел с вами познакомиться.", "fr": "Je voulais vous rencontrer depuis longtemps.", "trous": [{"mots": "хотел с вами познакомиться", "nb": 4}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Вы говорите по-французски?", "fr": "Vous parlez français ?", "trous": [{"mots": "говорите по-французски", "nb": 2}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Я немного говорю по-русски.", "fr": "Je parle un peu russe.", "trous": [{"mots": "немного говорю по-русски", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я изучаю русский язык.", "fr": "J'apprends le russe.", "trous": [{"mots": "изучаю русский язык", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Как давно вы изучаете русский?", "fr": "Depuis combien de temps apprenez-vous le russe ?", "trous": [{"mots": "давно вы изучаете", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я в первый раз в России.", "fr": "C'est ma première fois en Russie.", "trous": [{"mots": "в первый раз", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Вы замужем или замужней нет?", "fr": "Êtes-vous mariée ?", "trous": [{"mots": "замужем", "nb": 1}], "niveau": 2, "formel": true, "note": "замужем pour les femmes, женат pour les hommes"}, {"ru": "У меня есть муж и двое детей.", "fr": "J'ai un mari et deux enfants.", "trous": [{"mots": "двое детей", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Позвольте представиться.", "fr": "Permettez-moi de me présenter.", "trous": [{"mots": "Позвольте представиться", "nb": 2}], "niveau": 3, "formel": true, "note": "Très formel, surtout à l'écrit"}, {"ru": "Рад вас видеть снова.", "fr": "Content de vous revoir.", "trous": [{"mots": "видеть снова", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Мы уже встречались?", "fr": "On s'est déjà rencontrés ?", "trous": [{"mots": "уже встречались", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Могу я узнать ваше имя?", "fr": "Puis-je connaître votre nom ?", "trous": [{"mots": "узнать ваше имя", "nb": 3}], "niveau": 3, "formel": true, "note": ""}]}, {"id": "s2", "nom": "🏠 Parler de soi", "phrases": [{"ru": "У меня большая семья.", "fr": "J'ai une grande famille.", "trous": [{"mots": "большая семья", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я живу один.", "fr": "Je vis seul.", "trous": [{"mots": "один", "nb": 1}], "niveau": 1, "formel": null, "note": "одна pour une femme"}, {"ru": "Мой муж работает инженером.", "fr": "Mon mari est ingénieur.", "trous": [{"mots": "работает инженером", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "У меня есть кошка и собака.", "fr": "J'ai un chat et un chien.", "trous": [{"mots": "кошка и собака", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я люблю путешествовать.", "fr": "J'aime voyager.", "trous": [{"mots": "люблю путешествовать", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "В свободное время я читаю.", "fr": "Pendant mon temps libre je lis.", "trous": [{"mots": "В свободное время", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я увлекаюсь фотографией.", "fr": "Je me passionne pour la photographie.", "trous": [{"mots": "увлекаюсь фотографией", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Моя работа мне очень нравится.", "fr": "J'aime beaucoup mon travail.", "trous": [{"mots": "мне очень нравится", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я работаю в крупной компании.", "fr": "Je travaille dans une grande entreprise.", "trous": [{"mots": "в крупной компании", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я занимаюсь спортом каждый день.", "fr": "Je fais du sport tous les jours.", "trous": [{"mots": "занимаюсь спортом", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне нравится готовить.", "fr": "J'aime cuisiner.", "trous": [{"mots": "нравится готовить", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я вырос в маленьком городе.", "fr": "J'ai grandi dans une petite ville.", "trous": [{"mots": "вырос в маленьком городе", "nb": 4}], "niveau": 2, "formel": null, "note": "выросла pour une femme"}, {"ru": "Мои родители живут в деревне.", "fr": "Mes parents habitent à la campagne.", "trous": [{"mots": "живут в деревне", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "По профессии я учитель.", "fr": "De profession je suis enseignant.", "trous": [{"mots": "По профессии", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я работаю уже десять лет.", "fr": "Je travaille depuis dix ans déjà.", "trous": [{"mots": "уже десять лет", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне тридцать пять лет.", "fr": "J'ai trente-cinq ans.", "trous": [{"mots": "тридцать пять лет", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я предпочитаю проводить время дома.", "fr": "Je préfère passer du temps à la maison.", "trous": [{"mots": "предпочитаю проводить время дома", "nb": 4}], "niveau": 3, "formel": null, "note": ""}, {"ru": "У меня нет братьев и сестёр.", "fr": "Je n'ai ni frères ni sœurs.", "trous": [{"mots": "братьев и сестёр", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Моё хобби — это музыка.", "fr": "Mon hobby c'est la musique.", "trous": [{"mots": "это музыка", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я недавно переехал в Москву.", "fr": "J'ai récemment déménagé à Moscou.", "trous": [{"mots": "недавно переехал в Москву", "nb": 4}], "niveau": 2, "formel": null, "note": "переехала pour une femme"}, {"ru": "Я родился в Лионе.", "fr": "Je suis né à Lyon.", "trous": [{"mots": "родился в Лионе", "nb": 3}], "niveau": 1, "formel": null, "note": "родилась pour une femme"}, {"ru": "Мне нравится русская культура.", "fr": "J'aime la culture russe.", "trous": [{"mots": "русская культура", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я часто хожу в театр.", "fr": "Je vais souvent au théâtre.", "trous": [{"mots": "хожу в театр", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я мечтаю побывать в Петербурге.", "fr": "Je rêve de visiter Saint-Pétersbourg.", "trous": [{"mots": "мечтаю побывать в Петербурге", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "В детстве я жил во Франции.", "fr": "Dans mon enfance j'habitais en France.", "trous": [{"mots": "В детстве", "nb": 2}], "niveau": 2, "formel": null, "note": ""}]}, {"id": "s3", "nom": "🛒 Faire des courses", "phrases": [{"ru": "Сколько это стоит?", "fr": "Combien ça coûte ?", "trous": [{"mots": "это стоит", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Дайте мне килограмм яблок.", "fr": "Donnez-moi un kilo de pommes.", "trous": [{"mots": "килограмм яблок", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Есть ли у вас это в другом размере?", "fr": "Vous avez ça dans une autre taille ?", "trous": [{"mots": "в другом размере", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Мне нужно два литра молока.", "fr": "J'ai besoin de deux litres de lait.", "trous": [{"mots": "два литра молока", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Где касса?", "fr": "Où est la caisse ?", "trous": [{"mots": "касса", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я плачу картой.", "fr": "Je paye par carte.", "trous": [{"mots": "плачу картой", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Можно мне пакет?", "fr": "Puis-je avoir un sac ?", "trous": [{"mots": "мне пакет", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Это слишком дорого для меня.", "fr": "C'est trop cher pour moi.", "trous": [{"mots": "слишком дорого", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "У вас есть скидки?", "fr": "Vous avez des réductions ?", "trous": [{"mots": "есть скидки", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Где находится ближайший супермаркет?", "fr": "Où se trouve le supermarché le plus proche ?", "trous": [{"mots": "ближайший супермаркет", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Можно я посмотрю?", "fr": "Je peux regarder ?", "trous": [{"mots": "я посмотрю", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Это не то, что мне нужно.", "fr": "Ce n'est pas ce qu'il me faut.", "trous": [{"mots": "не то, что мне нужно", "nb": 5}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я ищу подарок для друга.", "fr": "Je cherche un cadeau pour un ami.", "trous": [{"mots": "подарок для друга", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Во сколько открывается магазин?", "fr": "À quelle heure ouvre le magasin ?", "trous": [{"mots": "открывается магазин", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Магазин закрыт по воскресеньям.", "fr": "Le magasin est fermé le dimanche.", "trous": [{"mots": "по воскресеньям", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Можно ли вернуть этот товар?", "fr": "Peut-on retourner cet article ?", "trous": [{"mots": "вернуть этот товар", "nb": 3}], "niveau": 3, "formel": true, "note": ""}, {"ru": "У меня нет сдачи.", "fr": "Je n'ai pas de monnaie.", "trous": [{"mots": "нет сдачи", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Дайте мне чек, пожалуйста.", "fr": "Donnez-moi le reçu, s'il vous plaît.", "trous": [{"mots": "чек, пожалуйста", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Это свежее?", "fr": "C'est frais ?", "trous": [{"mots": "свежее", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне нужно купить продукты на неделю.", "fr": "J'ai besoin d'acheter des provisions pour la semaine.", "trous": [{"mots": "продукты на неделю", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Какой у вас самый большой размер?", "fr": "Quelle est votre plus grande taille ?", "trous": [{"mots": "самый большой размер", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Есть ли у вас что-нибудь подешевле?", "fr": "Vous avez quelque chose de moins cher ?", "trous": [{"mots": "что-нибудь подешевле", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я просто смотрю, спасибо.", "fr": "Je regarde juste, merci.", "trous": [{"mots": "просто смотрю", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Это входит в цену?", "fr": "Est-ce que c'est compris dans le prix ?", "trous": [{"mots": "входит в цену", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Можно оплатить наличными?", "fr": "On peut payer en espèces ?", "trous": [{"mots": "оплатить наличными", "nb": 2}], "niveau": 2, "formel": null, "note": ""}]}, {"id": "s4", "nom": "🍽️ Au restaurant", "phrases": [{"ru": "Столик на двоих, пожалуйста.", "fr": "Une table pour deux, s'il vous plaît.", "trous": [{"mots": "на двоих, пожалуйста", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Можно меню, пожалуйста?", "fr": "Le menu, s'il vous plaît ?", "trous": [{"mots": "меню, пожалуйста", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Что вы рекомендуете?", "fr": "Qu'est-ce que vous recommandez ?", "trous": [{"mots": "рекомендуете", "nb": 1}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Я буду борщ и стакан воды.", "fr": "Je prendrai du bortsch et un verre d'eau.", "trous": [{"mots": "буду борщ", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Принесите, пожалуйста, счёт.", "fr": "Apportez l'addition, s'il vous plaît.", "trous": [{"mots": "пожалуйста, счёт", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Это очень вкусно!", "fr": "C'est très bon !", "trous": [{"mots": "очень вкусно", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "У вас есть вегетарианские блюда?", "fr": "Vous avez des plats végétariens ?", "trous": [{"mots": "вегетарианские блюда", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я не ем мясо.", "fr": "Je ne mange pas de viande.", "trous": [{"mots": "не ем мясо", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Можно ещё хлеба?", "fr": "Encore du pain s'il vous plaît ?", "trous": [{"mots": "ещё хлеба", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне нравится эта кухня.", "fr": "J'aime cette cuisine.", "trous": [{"mots": "нравится эта кухня", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я хотел бы заказать заранее.", "fr": "Je voudrais réserver à l'avance.", "trous": [{"mots": "хотел бы заказать заранее", "nb": 4}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Это слишком острое для меня.", "fr": "C'est trop épicé pour moi.", "trous": [{"mots": "слишком острое", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Что входит в это блюдо?", "fr": "Qu'est-ce qu'il y a dans ce plat ?", "trous": [{"mots": "входит в это блюдо", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мы платим вместе или раздельно?", "fr": "On paie ensemble ou séparément ?", "trous": [{"mots": "вместе или раздельно", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Обслуживание включено?", "fr": "Le service est inclus ?", "trous": [{"mots": "Обслуживание включено", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Это блюдо дня?", "fr": "C'est le plat du jour ?", "trous": [{"mots": "блюдо дня", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Принесите ещё один бокал вина.", "fr": "Apportez encore un verre de vin.", "trous": [{"mots": "ещё один бокал вина", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я забронировал столик на имя Мартен.", "fr": "J'ai réservé une table au nom de Martin.", "trous": [{"mots": "забронировал столик на имя", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Есть ли у вас специальное предложение?", "fr": "Vous avez une offre spéciale ?", "trous": [{"mots": "специальное предложение", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Можно без лука, пожалуйста?", "fr": "Sans oignon s'il vous plaît ?", "trous": [{"mots": "без лука", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне нужен нож и вилка.", "fr": "J'ai besoin d'un couteau et d'une fourchette.", "trous": [{"mots": "нож и вилка", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Пожалуйста, покажите мне карту вин.", "fr": "Montrez-moi la carte des vins, s'il vous plaît.", "trous": [{"mots": "карту вин", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Мы хотим сесть на террасе.", "fr": "On voudrait s'asseoir en terrasse.", "trous": [{"mots": "сесть на террасе", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Долго ли ждать?", "fr": "Faut-il attendre longtemps ?", "trous": [{"mots": "Долго ли ждать", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Это блюдо мне не подходит — я аллергик.", "fr": "Ce plat ne me convient pas — je suis allergique.", "trous": [{"mots": "мне не подходит", "nb": 3}], "niveau": 3, "formel": null, "note": ""}]}, {"id": "s5", "nom": "🚇 Transports", "phrases": [{"ru": "Как добраться до центра?", "fr": "Comment aller au centre-ville ?", "trous": [{"mots": "добраться до центра", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Где ближайшая станция метро?", "fr": "Où est la station de métro la plus proche ?", "trous": [{"mots": "ближайшая станция метро", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Один билет до Красной площади.", "fr": "Un billet jusqu'à la Place Rouge.", "trous": [{"mots": "билет до Красной площади", "nb": 4}], "niveau": 1, "formel": null, "note": ""}, {"ru": "На каком автобусе ехать до вокзала?", "fr": "Quel bus prendre pour aller à la gare ?", "trous": [{"mots": "автобусе ехать до вокзала", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Поезд опаздывает на двадцать минут.", "fr": "Le train a vingt minutes de retard.", "trous": [{"mots": "опаздывает на двадцать минут", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Вы выходите на следующей остановке?", "fr": "Vous descendez au prochain arrêt ?", "trous": [{"mots": "на следующей остановке", "nb": 3}], "niveau": 2, "formel": true, "note": "Très utile dans le métro"}, {"ru": "Мне нужно такси до аэропорта.", "fr": "J'ai besoin d'un taxi pour l'aéroport.", "trous": [{"mots": "такси до аэропорта", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Остановитесь здесь, пожалуйста.", "fr": "Arrêtez-vous ici, s'il vous plaît.", "trous": [{"mots": "Остановитесь здесь", "nb": 2}], "niveau": 1, "formel": true, "note": "Au taxi"}, {"ru": "Это далеко отсюда?", "fr": "C'est loin d'ici ?", "trous": [{"mots": "далеко отсюда", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Сколько времени занимает дорога?", "fr": "Combien de temps prend le trajet ?", "trous": [{"mots": "занимает дорога", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Прямо, потом налево.", "fr": "Tout droit, puis à gauche.", "trous": [{"mots": "потом налево", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я заблудился.", "fr": "Je me suis perdu.", "trous": [{"mots": "заблудился", "nb": 1}], "niveau": 1, "formel": null, "note": "заблудилась pour une femme"}, {"ru": "Когда отходит следующий поезд?", "fr": "À quelle heure part le prochain train ?", "trous": [{"mots": "отходит следующий поезд", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне нужно пересесть?", "fr": "Je dois changer ?", "trous": [{"mots": "пересесть", "nb": 1}], "niveau": 2, "formel": null, "note": "Changer de bus/métro"}, {"ru": "Покажите мне на карте, пожалуйста.", "fr": "Montrez-moi sur la carte, s'il vous plaît.", "trous": [{"mots": "на карте, пожалуйста", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Этот поезд идёт до Петербурга?", "fr": "Ce train va à Saint-Pétersbourg ?", "trous": [{"mots": "идёт до Петербурга", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Сколько стоит проездной на месяц?", "fr": "Combien coûte un abonnement mensuel ?", "trous": [{"mots": "проездной на месяц", "nb": 3}], "niveau": 3, "formel": null, "note": ""}, {"ru": "Я опоздал на самолёт.", "fr": "J'ai raté mon avion.", "trous": [{"mots": "опоздал на самолёт", "nb": 3}], "niveau": 2, "formel": null, "note": "опоздала pour une femme"}, {"ru": "Где стоянка такси?", "fr": "Où est la station de taxi ?", "trous": [{"mots": "стоянка такси", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Могу я открыть окно?", "fr": "Puis-je ouvrir la fenêtre ?", "trous": [{"mots": "открыть окно", "nb": 2}], "niveau": 1, "formel": null, "note": "Dans le train"}, {"ru": "Вы не могли бы подвезти меня до центра?", "fr": "Pourriez-vous me déposer au centre ?", "trous": [{"mots": "подвезти меня до центра", "nb": 4}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Мне нужно сойти на этой остановке.", "fr": "Je dois descendre à cet arrêt.", "trous": [{"mots": "сойти на этой остановке", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Здесь можно припарковаться?", "fr": "On peut se garer ici ?", "trous": [{"mots": "припарковаться", "nb": 1}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Дорога занимает около часа.", "fr": "Le trajet prend environ une heure.", "trous": [{"mots": "около часа", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Такси уже едет.", "fr": "Le taxi est en route.", "trous": [{"mots": "уже едет", "nb": 2}], "niveau": 1, "formel": null, "note": ""}]}, {"id": "s6", "nom": "🏨 À l'hôtel", "phrases": [{"ru": "У меня забронирован номер на имя Дюпон.", "fr": "J'ai une réservation au nom de Dupont.", "trous": [{"mots": "забронирован номер на имя", "nb": 4}], "niveau": 1, "formel": true, "note": ""}, {"ru": "На сколько ночей вы остановитесь?", "fr": "Pour combien de nuits restez-vous ?", "trous": [{"mots": "ночей вы остановитесь", "nb": 3}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Завтрак включён в стоимость?", "fr": "Le petit-déjeuner est inclus dans le prix ?", "trous": [{"mots": "включён в стоимость", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Можно мне номер с видом на море?", "fr": "Puis-je avoir une chambre avec vue sur la mer ?", "trous": [{"mots": "с видом на море", "nb": 4}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Когда выезд?", "fr": "À quelle heure est le départ ?", "trous": [{"mots": "выезд", "nb": 1}], "niveau": 1, "formel": null, "note": "Check-out"}, {"ru": "В номере не работает кондиционер.", "fr": "La climatisation ne fonctionne pas dans la chambre.", "trous": [{"mots": "не работает кондиционер", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Можно поменять полотенца?", "fr": "Peut-on changer les serviettes ?", "trous": [{"mots": "поменять полотенца", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Где можно оставить багаж?", "fr": "Où peut-on laisser les bagages ?", "trous": [{"mots": "оставить багаж", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Есть ли в отеле бассейн?", "fr": "Y a-t-il une piscine à l'hôtel ?", "trous": [{"mots": "в отеле бассейн", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я хотел бы продлить проживание.", "fr": "Je voudrais prolonger mon séjour.", "trous": [{"mots": "продлить проживание", "nb": 2}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Пароль от Wi-Fi, пожалуйста.", "fr": "Le mot de passe Wi-Fi, s'il vous plaît.", "trous": [{"mots": "Пароль от Wi-Fi", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "В номере слишком шумно.", "fr": "La chambre est trop bruyante.", "trous": [{"mots": "слишком шумно", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Разбудите меня в семь утра.", "fr": "Réveillez-moi à sept heures du matin.", "trous": [{"mots": "Разбудите меня в семь утра", "nb": 5}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Могу я расплатиться кредитной картой?", "fr": "Puis-je payer par carte de crédit ?", "trous": [{"mots": "расплатиться кредитной картой", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Номер ещё не убрали.", "fr": "La chambre n'a pas encore été nettoyée.", "trous": [{"mots": "ещё не убрали", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Дайте мне ключ от сейфа.", "fr": "Donnez-moi la clé du coffre-fort.", "trous": [{"mots": "ключ от сейфа", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Есть ли рядом хороший ресторан?", "fr": "Y a-t-il un bon restaurant à proximité ?", "trous": [{"mots": "рядом хороший ресторан", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я потерял карточку-ключ.", "fr": "J'ai perdu ma carte-clé.", "trous": [{"mots": "потерял карточку-ключ", "nb": 2}], "niveau": 2, "formel": null, "note": "потеряла pour une femme"}, {"ru": "Можно заказать еду в номер?", "fr": "Peut-on commander à manger dans la chambre ?", "trous": [{"mots": "заказать еду в номер", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Нам нужна детская кроватка.", "fr": "Nous avons besoin d'un lit bébé.", "trous": [{"mots": "детская кроватка", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "В номере нет горячей воды.", "fr": "Il n'y a pas d'eau chaude dans la chambre.", "trous": [{"mots": "нет горячей воды", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Отель находится в самом центре.", "fr": "L'hôtel se trouve en plein centre.", "trous": [{"mots": "в самом центре", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне нужен номер для некурящих.", "fr": "J'ai besoin d'une chambre non-fumeur.", "trous": [{"mots": "для некурящих", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Спасибо за гостеприимство.", "fr": "Merci pour votre hospitalité.", "trous": [{"mots": "за гостеприимство", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Есть ли парковка при отеле?", "fr": "Y a-t-il un parking à l'hôtel ?", "trous": [{"mots": "парковка при отеле", "nb": 3}], "niveau": 2, "formel": null, "note": ""}]}, {"id": "s7", "nom": "🏥 Santé", "phrases": [{"ru": "Мне плохо.", "fr": "Je me sens mal.", "trous": [{"mots": "плохо", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Вызовите скорую помощь!", "fr": "Appelez les urgences !", "trous": [{"mots": "скорую помощь", "nb": 2}], "niveau": 1, "formel": null, "note": "Numéro : 103"}, {"ru": "У меня болит живот.", "fr": "J'ai mal au ventre.", "trous": [{"mots": "болит живот", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне нужен врач срочно.", "fr": "J'ai besoin d'un médecin d'urgence.", "trous": [{"mots": "нужен врач срочно", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "У меня аллергия на пенициллин.", "fr": "Je suis allergique à la pénicilline.", "trous": [{"mots": "аллергия на пенициллин", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Где ближайшая аптека?", "fr": "Où est la pharmacie la plus proche ?", "trous": [{"mots": "ближайшая аптека", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне нужно обезболивающее.", "fr": "J'ai besoin d'un analgésique.", "trous": [{"mots": "обезболивающее", "nb": 1}], "niveau": 2, "formel": null, "note": ""}, {"ru": "У меня высокая температура.", "fr": "J'ai de la fièvre.", "trous": [{"mots": "высокая температура", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Это лекарство есть без рецепта?", "fr": "Ce médicament est disponible sans ordonnance ?", "trous": [{"mots": "без рецепта", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я застрахован.", "fr": "Je suis assuré.", "trous": [{"mots": "застрахован", "nb": 1}], "niveau": 2, "formel": null, "note": "застрахована pour une femme"}, {"ru": "Мне трудно дышать.", "fr": "J'ai du mal à respirer.", "trous": [{"mots": "трудно дышать", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Я сломал ногу.", "fr": "Je me suis cassé la jambe.", "trous": [{"mots": "сломал ногу", "nb": 2}], "niveau": 1, "formel": null, "note": "сломала pour une femme"}, {"ru": "Как принимать это лекарство?", "fr": "Comment prendre ce médicament ?", "trous": [{"mots": "принимать это лекарство", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "У меня кружится голова.", "fr": "J'ai la tête qui tourne.", "trous": [{"mots": "кружится голова", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Запишите меня к врачу.", "fr": "Prenez un rendez-vous médical pour moi.", "trous": [{"mots": "к врачу", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Мне нужна медицинская справка.", "fr": "J'ai besoin d'un certificat médical.", "trous": [{"mots": "медицинская справка", "nb": 2}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Где болит?", "fr": "Où avez-vous mal ?", "trous": [{"mots": "болит", "nb": 1}], "niveau": 1, "formel": true, "note": "Phrase du médecin"}, {"ru": "Я принимаю лекарства от давления.", "fr": "Je prends des médicaments contre la tension.", "trous": [{"mots": "лекарства от давления", "nb": 3}], "niveau": 3, "formel": null, "note": ""}, {"ru": "У меня нет страховки.", "fr": "Je n'ai pas d'assurance.", "trous": [{"mots": "нет страховки", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне нужен рецепт?", "fr": "J'ai besoin d'une ordonnance ?", "trous": [{"mots": "нужен рецепт", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Меня укусила собака.", "fr": "Un chien m'a mordu.", "trous": [{"mots": "укусила собака", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Пожалуйста, вызовите полицию.", "fr": "Appelez la police, s'il vous plaît.", "trous": [{"mots": "вызовите полицию", "nb": 2}], "niveau": 1, "formel": null, "note": "Numéro : 102"}, {"ru": "Я чувствую себя лучше.", "fr": "Je me sens mieux.", "trous": [{"mots": "чувствую себя лучше", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "У меня диабет.", "fr": "Je suis diabétique.", "trous": [{"mots": "диабет", "nb": 1}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне нужно лечь в больницу?", "fr": "Dois-je être hospitalisé ?", "trous": [{"mots": "лечь в больницу", "nb": 3}], "niveau": 3, "formel": true, "note": ""}]}, {"id": "s8", "nom": "💬 Conversation", "phrases": [{"ru": "Как дела?", "fr": "Comment ça va ?", "trous": [{"mots": "дела", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Всё отлично, спасибо!", "fr": "Tout est excellent, merci !", "trous": [{"mots": "отлично, спасибо", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Что нового?", "fr": "Quoi de neuf ?", "trous": [{"mots": "нового", "nb": 1}], "niveau": 1, "formel": false, "note": "Informel"}, {"ru": "Ничего особенного.", "fr": "Rien de particulier.", "trous": [{"mots": "особенного", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Кстати, я хотел тебе сказать...", "fr": "Au fait, je voulais te dire...", "trous": [{"mots": "хотел тебе сказать", "nb": 3}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Ты слышал эту новость?", "fr": "Tu as entendu cette nouvelle ?", "trous": [{"mots": "слышал эту новость", "nb": 3}], "niveau": 2, "formel": false, "note": "слышала pour une femme"}, {"ru": "Говорят, что будет дождь.", "fr": "On dit qu'il va pleuvoir.", "trous": [{"mots": "Говорят, что", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Какая сегодня погода?", "fr": "Quel temps fait-il aujourd'hui ?", "trous": [{"mots": "сегодня погода", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мне кажется, ты прав.", "fr": "Il me semble que tu as raison.", "trous": [{"mots": "кажется, ты прав", "nb": 3}], "niveau": 2, "formel": false, "note": "права pour une femme"}, {"ru": "Я с тобой не согласен.", "fr": "Je ne suis pas d'accord avec toi.", "trous": [{"mots": "не согласен", "nb": 2}], "niveau": 2, "formel": false, "note": "не согласна pour une femme"}, {"ru": "Подожди, я сейчас.", "fr": "Attends, j'arrive.", "trous": [{"mots": "сейчас", "nb": 1}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Ты занят сегодня вечером?", "fr": "Tu es libre ce soir ?", "trous": [{"mots": "занят сегодня вечером", "nb": 3}], "niveau": 1, "formel": false, "note": "занята pour une femme"}, {"ru": "Давай встретимся в кафе.", "fr": "On se retrouve au café.", "trous": [{"mots": "Давай встретимся в кафе", "nb": 4}], "niveau": 1, "formel": false, "note": "Davaj = allons / on va"}, {"ru": "Я опоздаю на десять минут.", "fr": "Je vais avoir dix minutes de retard.", "trous": [{"mots": "опоздаю на десять минут", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Ты помнишь, как мы познакомились?", "fr": "Tu te souviens comment on s'est rencontrés ?", "trous": [{"mots": "помнишь, как мы познакомились", "nb": 4}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Мне нужно подумать.", "fr": "J'ai besoin de réfléchir.", "trous": [{"mots": "нужно подумать", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Это зависит от ситуации.", "fr": "Ça dépend de la situation.", "trous": [{"mots": "зависит от ситуации", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Честно говоря, я не знаю.", "fr": "Honnêtement, je ne sais pas.", "trous": [{"mots": "Честно говоря", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Не могу поверить!", "fr": "Je n'en reviens pas !", "trous": [{"mots": "Не могу поверить", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Расскажи подробнее.", "fr": "Raconte-moi plus en détail.", "trous": [{"mots": "Расскажи подробнее", "nb": 2}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Это долгая история.", "fr": "C'est une longue histoire.", "trous": [{"mots": "долгая история", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "В любом случае, увидимся завтра.", "fr": "De toute façon, on se voit demain.", "trous": [{"mots": "В любом случае", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Ты выглядишь уставшим.", "fr": "Tu as l'air fatigué.", "trous": [{"mots": "выглядишь уставшим", "nb": 2}], "niveau": 2, "formel": false, "note": "уставшей pour une femme"}, {"ru": "Всё будет хорошо.", "fr": "Tout va bien se passer.", "trous": [{"mots": "будет хорошо", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Жизнь продолжается!", "fr": "La vie continue !", "trous": [{"mots": "продолжается", "nb": 1}], "niveau": 1, "formel": null, "note": ""}]}, {"id": "s9", "nom": "📱 Téléphone", "phrases": [{"ru": "Алло, это Антон?", "fr": "Allô, c'est Anton ?", "trous": [{"mots": "это Антон", "nb": 2}], "niveau": 1, "formel": null, "note": "Алло uniquement au téléphone"}, {"ru": "Подождите, пожалуйста, на линии.", "fr": "Veuillez patienter sur la ligne, s'il vous plaît.", "trous": [{"mots": "на линии", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Его нет на месте.", "fr": "Il n'est pas là.", "trous": [{"mots": "нет на месте", "nb": 3}], "niveau": 2, "formel": null, "note": "Её nет pour une femme"}, {"ru": "Могу я оставить сообщение?", "fr": "Puis-je laisser un message ?", "trous": [{"mots": "оставить сообщение", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Когда он вернётся?", "fr": "Quand est-ce qu'il revient ?", "trous": [{"mots": "он вернётся", "nb": 2}], "niveau": 1, "formel": null, "note": "она pour une femme"}, {"ru": "Плохо слышно, говорите громче.", "fr": "On entend mal, parlez plus fort.", "trous": [{"mots": "Плохо слышно", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я перезвоню позже.", "fr": "Je rappellerai plus tard.", "trous": [{"mots": "перезвоню позже", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Мой телефон разрядился.", "fr": "Mon téléphone est déchargé.", "trous": [{"mots": "разрядился", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Отправь мне адрес в сообщении.", "fr": "Envoie-moi l'adresse par message.", "trous": [{"mots": "адрес в сообщении", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Здесь нет сигнала.", "fr": "Il n'y a pas de réseau ici.", "trous": [{"mots": "нет сигнала", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Позвони мне, как приедешь.", "fr": "Appelle-moi quand tu arrives.", "trous": [{"mots": "как приедешь", "nb": 2}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Я не слышу тебя.", "fr": "Je ne t'entends pas.", "trous": [{"mots": "не слышу тебя", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Какой у тебя номер телефона?", "fr": "Quel est ton numéro de téléphone ?", "trous": [{"mots": "номер телефона", "nb": 2}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Соедините меня с директором.", "fr": "Passez-moi le directeur.", "trous": [{"mots": "Соедините меня с директором", "nb": 4}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Я вам перезвоню через час.", "fr": "Je vous rappellerai dans une heure.", "trous": [{"mots": "перезвоню через час", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Можно зарядить телефон здесь?", "fr": "Je peux charger mon téléphone ici ?", "trous": [{"mots": "зарядить телефон", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Напиши мне, когда освободишься.", "fr": "Écris-moi quand tu seras libre.", "trous": [{"mots": "когда освободишься", "nb": 2}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Связь очень плохая.", "fr": "La connexion est très mauvaise.", "trous": [{"mots": "очень плохая", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я пришлю тебе фото.", "fr": "Je t'enverrai une photo.", "trous": [{"mots": "пришлю тебе фото", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Включи громкую связь.", "fr": "Mets le haut-parleur.", "trous": [{"mots": "громкую связь", "nb": 2}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Не забудь позвонить маме.", "fr": "N'oublie pas d'appeler maman.", "trous": [{"mots": "Не забудь позвонить", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Мне нужно срочно с тобой поговорить.", "fr": "J'ai besoin de te parler d'urgence.", "trous": [{"mots": "срочно с тобой поговорить", "nb": 4}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Это не тот номер.", "fr": "Ce n'est pas le bon numéro.", "trous": [{"mots": "не тот номер", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Запиши мой номер.", "fr": "Note mon numéro.", "trous": [{"mots": "Запиши мой номер", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Телефон постоянно занят.", "fr": "La ligne est constamment occupée.", "trous": [{"mots": "постоянно занят", "nb": 2}], "niveau": 2, "formel": null, "note": ""}]}, {"id": "s10", "nom": "🎭 Loisirs", "phrases": [{"ru": "Хочешь пойти в кино?", "fr": "Tu veux aller au cinéma ?", "trous": [{"mots": "пойти в кино", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "С удовольствием!", "fr": "Avec plaisir !", "trous": [{"mots": "удовольствием", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "К сожалению, я занят.", "fr": "Malheureusement je suis occupé.", "trous": [{"mots": "К сожалению", "nb": 2}], "niveau": 1, "formel": null, "note": "занята pour une femme"}, {"ru": "Какой фильм идёт сейчас?", "fr": "Quel film passe en ce moment ?", "trous": [{"mots": "идёт сейчас", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Во сколько начинается спектакль?", "fr": "À quelle heure commence le spectacle ?", "trous": [{"mots": "начинается спектакль", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне очень понравился этот фильм.", "fr": "J'ai beaucoup aimé ce film.", "trous": [{"mots": "очень понравился этот фильм", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Ты любишь классическую музыку?", "fr": "Tu aimes la musique classique ?", "trous": [{"mots": "классическую музыку", "nb": 2}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Пойдём прогуляемся!", "fr": "Allons nous promener !", "trous": [{"mots": "Пойдём прогуляемся", "nb": 2}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Я часто хожу на концерты.", "fr": "Je vais souvent aux concerts.", "trous": [{"mots": "хожу на концерты", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Ты умеешь играть в шахматы?", "fr": "Tu sais jouer aux échecs ?", "trous": [{"mots": "умеешь играть в шахматы", "nb": 4}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Давай сыграем в теннис.", "fr": "On joue au tennis.", "trous": [{"mots": "сыграем в теннис", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Мне нравится читать детективы.", "fr": "J'aime lire des romans policiers.", "trous": [{"mots": "читать детективы", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Приходи ко мне в гости!", "fr": "Viens chez moi !", "trous": [{"mots": "ко мне в гости", "nb": 4}], "niveau": 1, "formel": false, "note": "В гости = rendre visite"}, {"ru": "Мы устраиваем вечеринку в субботу.", "fr": "On organise une fête samedi.", "trous": [{"mots": "устраиваем вечеринку в субботу", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Ты не против пойти в музей?", "fr": "Ça te dérange d'aller au musée ?", "trous": [{"mots": "не против пойти в музей", "nb": 5}], "niveau": 2, "formel": false, "note": ""}, {"ru": "Купи билеты заранее.", "fr": "Achète les billets à l'avance.", "trous": [{"mots": "заранее", "nb": 1}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Спектакль произвёл на меня впечатление.", "fr": "Le spectacle m'a impressionné.", "trous": [{"mots": "произвёл на меня впечатление", "nb": 4}], "niveau": 3, "formel": null, "note": ""}, {"ru": "Мне скучно дома.", "fr": "Je m'ennuie à la maison.", "trous": [{"mots": "скучно дома", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Что ты делаешь в выходные?", "fr": "Qu'est-ce que tu fais le week-end ?", "trous": [{"mots": "делаешь в выходные", "nb": 3}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Я записался в спортзал.", "fr": "Je me suis inscrit à la salle de sport.", "trous": [{"mots": "записался в спортзал", "nb": 3}], "niveau": 2, "formel": null, "note": "записалась pour une femme"}, {"ru": "Пойдём на прогулку в парк.", "fr": "Allons nous promener dans le parc.", "trous": [{"mots": "на прогулку в парк", "nb": 4}], "niveau": 1, "formel": false, "note": ""}, {"ru": "Мне надоело сидеть дома.", "fr": "J'en ai assez de rester à la maison.", "trous": [{"mots": "надоело сидеть дома", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Концерт длился два часа.", "fr": "Le concert a duré deux heures.", "trous": [{"mots": "длился два часа", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Предлагаю сходить в ресторан.", "fr": "Je propose d'aller au restaurant.", "trous": [{"mots": "Предлагаю сходить в ресторан", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Это был незабываемый вечер.", "fr": "C'était une soirée inoubliable.", "trous": [{"mots": "незабываемый вечер", "nb": 2}], "niveau": 2, "formel": null, "note": ""}]}, {"id": "s11", "nom": "💼 Travail", "phrases": [{"ru": "У нас встреча в три часа.", "fr": "On a une réunion à trois heures.", "trous": [{"mots": "встреча в три часа", "nb": 4}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Перенесём встречу на завтра.", "fr": "On reporte la réunion à demain.", "trous": [{"mots": "Перенесём встречу на завтра", "nb": 4}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Пришлите мне документы по почте.", "fr": "Envoyez-moi les documents par email.", "trous": [{"mots": "документы по почте", "nb": 3}], "niveau": 2, "formel": true, "note": "по почте = par email ou par courrier"}, {"ru": "Я работаю над этим проектом.", "fr": "Je travaille sur ce projet.", "trous": [{"mots": "над этим проектом", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Когда дедлайн?", "fr": "C'est quoi la date limite ?", "trous": [{"mots": "дедлайн", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я в командировке.", "fr": "Je suis en déplacement professionnel.", "trous": [{"mots": "в командировке", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Могу я взять отгул?", "fr": "Puis-je prendre un jour de congé ?", "trous": [{"mots": "взять отгул", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Это входит в мои обязанности.", "fr": "Ça fait partie de mes responsabilités.", "trous": [{"mots": "входит в мои обязанности", "nb": 4}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Нам нужно обсудить бюджет.", "fr": "On doit discuter du budget.", "trous": [{"mots": "обсудить бюджет", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я работаю из дома сегодня.", "fr": "Je travaille de chez moi aujourd'hui.", "trous": [{"mots": "из дома сегодня", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Проект идёт по плану.", "fr": "Le projet avance comme prévu.", "trous": [{"mots": "идёт по плану", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Это срочно.", "fr": "C'est urgent.", "trous": [{"mots": "срочно", "nb": 1}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я хочу обсудить условия контракта.", "fr": "Je voudrais discuter des termes du contrat.", "trous": [{"mots": "обсудить условия контракта", "nb": 3}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Мы достигли поставленных целей.", "fr": "Nous avons atteint les objectifs fixés.", "trous": [{"mots": "достигли поставленных целей", "nb": 3}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Подпишите здесь, пожалуйста.", "fr": "Signez ici, s'il vous plaît.", "trous": [{"mots": "Подпишите здесь", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я только что отправил отчёт.", "fr": "Je viens d'envoyer le rapport.", "trous": [{"mots": "только что отправил отчёт", "nb": 4}], "niveau": 2, "formel": null, "note": "отправила pour une femme"}, {"ru": "Нам нужны дополнительные ресурсы.", "fr": "Nous avons besoin de ressources supplémentaires.", "trous": [{"mots": "дополнительные ресурсы", "nb": 2}], "niveau": 3, "formel": true, "note": ""}, {"ru": "Коллеги, начнём совещание.", "fr": "Collègues, commençons la réunion.", "trous": [{"mots": "начнём совещание", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я не успею к дедлайну.", "fr": "Je ne pourrai pas respecter la date limite.", "trous": [{"mots": "не успею к дедлайну", "nb": 4}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Есть ли вопросы?", "fr": "Y a-t-il des questions ?", "trous": [{"mots": "Есть ли вопросы", "nb": 3}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Я согласен с вашим предложением.", "fr": "Je suis d'accord avec votre proposition.", "trous": [{"mots": "с вашим предложением", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Давайте обсудим это позже.", "fr": "Discutons de ça plus tard.", "trous": [{"mots": "Давайте обсудим это позже", "nb": 4}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я уйду пораньше сегодня.", "fr": "Je partirai un peu plus tôt aujourd'hui.", "trous": [{"mots": "уйду пораньше сегодня", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Вы работаете в выходные?", "fr": "Vous travaillez le week-end ?", "trous": [{"mots": "работаете в выходные", "nb": 3}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Мне нужен доступ к файлам.", "fr": "J'ai besoin d'accéder aux fichiers.", "trous": [{"mots": "доступ к файлам", "nb": 3}], "niveau": 2, "formel": true, "note": ""}]}, {"id": "s12", "nom": "🆘 Situations difficiles", "phrases": [{"ru": "Я не понимаю.", "fr": "Je ne comprends pas.", "trous": [{"mots": "не понимаю", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Говорите, пожалуйста, медленнее.", "fr": "Parlez plus lentement, s'il vous plaît.", "trous": [{"mots": "пожалуйста, медленнее", "nb": 2}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Повторите, пожалуйста.", "fr": "Répétez, s'il vous plaît.", "trous": [{"mots": "Повторите, пожалуйста", "nb": 2}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Как это сказать по-русски?", "fr": "Comment dit-on ça en russe ?", "trous": [{"mots": "сказать по-русски", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Что значит это слово?", "fr": "Que signifie ce mot ?", "trous": [{"mots": "значит это слово", "nb": 3}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Вы говорите по-английски?", "fr": "Vous parlez anglais ?", "trous": [{"mots": "говорите по-английски", "nb": 2}], "niveau": 1, "formel": true, "note": ""}, {"ru": "Я потерял паспорт.", "fr": "J'ai perdu mon passeport.", "trous": [{"mots": "потерял паспорт", "nb": 2}], "niveau": 1, "formel": null, "note": "потеряла pour une femme"}, {"ru": "Меня обокрали.", "fr": "On m'a volé.", "trous": [{"mots": "обокрали", "nb": 1}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне нужна помощь.", "fr": "J'ai besoin d'aide.", "trous": [{"mots": "нужна помощь", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Где ближайшее посольство?", "fr": "Où est l'ambassade la plus proche ?", "trous": [{"mots": "ближайшее посольство", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Запишите это, пожалуйста.", "fr": "Écrivez ça, s'il vous plaît.", "trous": [{"mots": "Запишите это", "nb": 2}], "niveau": 1, "formel": true, "note": "Quand on ne comprend pas à l'oral"}, {"ru": "Я не знаю, как это объяснить.", "fr": "Je ne sais pas comment l'expliquer.", "trous": [{"mots": "как это объяснить", "nb": 3}], "niveau": 2, "formel": null, "note": ""}, {"ru": "У меня украли кошелёк.", "fr": "On m'a volé mon portefeuille.", "trous": [{"mots": "украли кошелёк", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне нужно срочно позвонить.", "fr": "J'ai besoin de téléphoner d'urgence.", "trous": [{"mots": "срочно позвонить", "nb": 2}], "niveau": 1, "formel": null, "note": ""}, {"ru": "Я не согласен с этим решением.", "fr": "Je ne suis pas d'accord avec cette décision.", "trous": [{"mots": "с этим решением", "nb": 3}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Это недоразумение.", "fr": "C'est un malentendu.", "trous": [{"mots": "недоразумение", "nb": 1}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Мне кажется, вы ошибаетесь.", "fr": "Il me semble que vous faites une erreur.", "trous": [{"mots": "вы ошибаетесь", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Пожалуйста, не торопитесь.", "fr": "S'il vous plaît, ne vous pressez pas.", "trous": [{"mots": "не торопитесь", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я не уверен, что правильно понял.", "fr": "Je ne suis pas sûr d'avoir bien compris.", "trous": [{"mots": "не уверен, что правильно понял", "nb": 5}], "niveau": 2, "formel": null, "note": "не уверена pour une femme"}, {"ru": "Это серьёзная проблема.", "fr": "C'est un problème sérieux.", "trous": [{"mots": "серьёзная проблема", "nb": 2}], "niveau": 2, "formel": null, "note": ""}, {"ru": "Как мне найти выход?", "fr": "Comment trouver la sortie ?", "trous": [{"mots": "найти выход", "nb": 2}], "niveau": 1, "formel": null, "note": "Au sens propre et figuré"}, {"ru": "Извините, я вас не так понял.", "fr": "Excusez-moi, je vous ai mal compris.", "trous": [{"mots": "не так понял", "nb": 3}], "niveau": 2, "formel": true, "note": "поняла pour une femme"}, {"ru": "Можно ли это как-то решить?", "fr": "Peut-on résoudre ça d'une façon ou d'une autre ?", "trous": [{"mots": "как-то решить", "nb": 2}], "niveau": 2, "formel": true, "note": ""}, {"ru": "Я сделал всё что мог.", "fr": "J'ai fait tout ce que j'ai pu.", "trous": [{"mots": "всё что мог", "nb": 3}], "niveau": 2, "formel": null, "note": "могла pour une femme"}, {"ru": "Спасибо за терпение.", "fr": "Merci pour votre patience.", "trous": [{"mots": "за терпение", "nb": 2}], "niveau": 1, "formel": true, "note": ""}]}];
+
+const LS_KEY = 'russe_situations_v1';
+let filters = {ex:['qcm_ver','qcm_th','compl_ver','compl_th'], niv:['1','2','3']};
+let selectedSits = SITUATIONS.map(s=>s.id);
+let modes = {srs:false, chrono:false};
+let session = {qs:[], cur:0, right:0, wrong:0, isReview:false, statsBySit:{}};
+let answered = false, streakHistory = [];
+let chronoTimer = null;
+let phraseStats = {}, errorList = [], srsData = {};
+let _qOpts = [], _qCorrect = '';
+
+function saveState(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({phraseStats,errorList,srsData,modes,filters,selectedSits}));}catch(e){}
+}
+function loadState(){
+  try{
+    const d=JSON.parse(localStorage.getItem(LS_KEY)||'{}');
+    if(d.phraseStats) phraseStats=d.phraseStats;
+    if(d.errorList) errorList=d.errorList;
+    if(d.srsData) srsData=d.srsData;
+    if(d.modes) modes=d.modes;
+    if(d.filters) filters=d.filters;
+    if(d.selectedSits) selectedSits=d.selectedSits;
+    syncChips(); updateErrBadge(); updateReviewBtn();
+    const total=Object.values(phraseStats).reduce((a,v)=>a+(v.r||0)+(v.w||0),0);
+    if(total>0) showToast('✓ PROGRESSION RESTAURÉE · '+total+' QUESTIONS');
+  }catch(e){}
+}
+function syncChips(){
+  document.getElementById('chipSRS').classList.toggle('active',modes.srs);
+  document.getElementById('chipChrono').classList.toggle('active',modes.chrono);
+  document.querySelectorAll('[data-f]').forEach(el=>{
+    el.classList.toggle('active',(filters[el.dataset.f]||[]).includes(el.dataset.v));
+  });
+  renderSitGrid();
+}
+function exportData(){
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({phraseStats,errorList,srsData,exportDate:new Date().toISOString()},null,2));
+  a.download='situations-progression-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+}
+function importData(event){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.phraseStats) phraseStats=d.phraseStats;
+      if(d.errorList) errorList=d.errorList;
+      if(d.srsData) srsData=d.srsData;
+      saveState(); updateErrBadge(); updateReviewBtn(); renderStatTab();
+      showToast('✓ DONNÉES IMPORTÉES');
+    }catch(err){alert('Fichier invalide');}
+  };
+  reader.readAsText(event.target.files[0]);
+}
+function resetStats(){
+  if(!confirm('Réinitialiser toutes les statistiques ?')) return;
+  phraseStats={}; errorList=[]; srsData={};
+  saveState(); updateErrBadge(); updateReviewBtn(); renderStatTab(); renderErrTab();
+  showToast('STATS RÉINITIALISÉES');
+}
+
+function getSrsState(key){
+  const d=srsData[key];
+  if(!d) return 'new';
+  if(d.interval>=21) return 'known';
+  if(d.due&&new Date(d.due)<=new Date()) return 'due';
+  return 'learning';
+}
+function updateSrs(key,ok){
+  if(!srsData[key]) srsData[key]={interval:1,due:null,streak:0};
+  const d=srsData[key];
+  if(ok){d.streak++;d.interval=Math.min(d.interval*(d.streak>2?2.5:1.5),60);}
+  else{d.streak=0;d.interval=1;}
+  const due=new Date();
+  due.setDate(due.getDate()+Math.round(d.interval));
+  d.due=due.toISOString();
+}
+
+function toggleFilter(el){
+  const f=el.dataset.f,v=el.dataset.v;
+  const idx=filters[f].indexOf(v);
+  if(idx>=0){if(filters[f].length>1){filters[f].splice(idx,1);el.classList.remove('active');}}
+  else{filters[f].push(v);el.classList.add('active');}
+  saveState();
+}
+function toggleMode(m,el){modes[m]=!modes[m];el.classList.toggle('active',modes[m]);saveState();}
+function toggleSit(id){
+  const idx=selectedSits.indexOf(id);
+  if(idx>=0){if(selectedSits.length>1)selectedSits.splice(idx,1);}
+  else selectedSits.push(id);
+  saveState(); renderSitGrid();
+}
+
+function show(id){['homeScreen','exScreen','resultScreen'].forEach(s=>document.getElementById(s).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function goHome(){stopChrono();streakHistory=[];show('homeScreen');renderErrTab();renderStatTab();}
+function switchTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');document.getElementById(id).classList.add('active');
+  if(id==='tabErr') renderErrTab();
+  if(id==='tabStat') renderStatTab();
+  if(id==='tabListe') renderListeTab();
+}
+function showToast(msg,dur=3000){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+function updateReviewBtn(){document.getElementById('reviewBtn').style.display=errorList.length>0?'block':'none';}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5);}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function pickOpt(i){
+  const btn=document.querySelectorAll('.opt-btn')[i];
+  if(btn) answerQCM(btn,_qOpts[i],_qCorrect);
+}
+
+function renderSitGrid(){
+  const grid=document.getElementById('sitGrid');
+  if(!grid) return;
+  grid.innerHTML=SITUATIONS.map(s=>{
+    const active=selectedSits.includes(s.id);
+    const statsKeys=Object.keys(phraseStats).filter(k=>k.startsWith(s.id+'|'));
+    const done=statsKeys.length;
+    const nom=s.nom.slice(s.nom.indexOf(' ')+1);
+    const emoji=s.nom.split(' ')[0];
+    const pctText=done>0?' · '+Math.round(statsKeys.reduce((a,k)=>a+(phraseStats[k].r||0),0)/statsKeys.reduce((a,k)=>a+(phraseStats[k].r||0)+(phraseStats[k].w||0),0)*100)+'%':'';
+    return `<div class="sit-btn ${active?'active':''}" data-sit="${s.id}" onclick="toggleSit(this.dataset.sit)">
+      <span class="sit-emoji">${emoji}</span>
+      <div class="sit-info"><div class="sit-name">${nom}</div>
+      <div class="sit-count">${s.phrases.length} phrases${pctText}</div></div>
+      ${active?'<span style="color:var(--gold);font-size:16px">✓</span>':''}
+    </div>`;
+  }).join('');
+}
+
+function buildPool(){
+  const nivs=filters.niv.map(Number);
+  return SITUATIONS
+    .filter(s=>selectedSits.includes(s.id))
+    .flatMap(s=>s.phrases.filter(p=>nivs.includes(p.niveau)).map(p=>({...p,sit_id:s.id,sit_nom:s.nom})));
+}
+
+function buildQuestions(pool,n,isReview){
+  const qs=[];
+  let attempts=0;
+  const allPhrases=SITUATIONS.flatMap(s=>s.phrases.map(p=>({...p,sit_id:s.id,sit_nom:s.nom})));
+  for(let i=0;i<n&&attempts<n*20;i++){
+    attempts++;
+    let ph;
+    if(isReview){
+      if(!errorList.length) break;
+      const e=rand(errorList);
+      ph=e?{...e.ph,sit_id:e.ph.sit_id,sit_nom:e.ph.sit_nom}:null;
+    } else if(modes.srs){
+      const weights=pool.map(p=>{const st=getSrsState(p.sit_id+'|'+p.ru);return 1+(st==='due'?3:0)+(st==='new'?1:0);});
+      const sum=weights.reduce((a,b)=>a+b,0);
+      let r=Math.random()*sum;
+      let idx=pool.findIndex((_,j)=>{r-=weights[j];return r<=0;});
+      ph=pool[idx<0?pool.length-1:idx];
+    } else {
+      ph=rand(pool);
+    }
+    if(!ph){i--;continue;}
+    const type=isReview?rand(['qcm_ver','qcm_th','compl_ver','compl_th']):rand([...filters.ex]);
+    const q=buildQ(ph,type,allPhrases);
+    if(q) qs.push(q); else i--;
+  }
+  return qs;
+}
+
+function buildQ(ph,type,allPhrases){
+  if(type==='qcm_ver'){
+    const wrongs=shuffle(allPhrases.filter(p=>p.fr!==ph.fr)).slice(0,5).map(p=>p.fr);
+    return {type:'qcm_ver',ph,correct:ph.fr,options:shuffle([ph.fr,...wrongs]),exType:'VERSION · RU→FR'};
+  }
+  if(type==='qcm_th'){
+    const sameSit=allPhrases.filter(p=>p.ru!==ph.ru&&p.sit_id===ph.sit_id);
+    const other=allPhrases.filter(p=>p.ru!==ph.ru&&p.sit_id!==ph.sit_id);
+    const wrongRus=shuffle([...shuffle(sameSit).slice(0,3),...shuffle(other).slice(0,3)]).slice(0,5).map(p=>p.ru);
+    return {type:'qcm_th',ph,correct:ph.ru,options:shuffle([ph.ru,...wrongRus]),exType:'THÈME · FR→RU'};
+  }
+  if(type==='compl_ver'){
+    return {type:'compl_ver',ph,correct:ph.fr,exType:'COMPLÉTION · VERSION'};
+  }
+  if(type==='compl_th'){
+    if(!ph.trous||!ph.trous.length) return null;
+    return {type:'compl_th',ph,trous:ph.trous,exType:'COMPLÉTION · THÈME'};
+  }
+  return null;
+}
+
+function renderQ(){
+  answered=false;
+  stopChrono();
+  document.getElementById('qCard').innerHTML='';
+  document.getElementById('aZone').innerHTML='';
+  document.getElementById('fbZone').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('homeBtn').classList.add('hidden');
+  document.getElementById('chronoWrap').classList.add('hidden');
+
+  const q=session.qs[session.cur];
+  const ph=q.ph;
+  document.getElementById('progFill').style.width=(session.cur/session.qs.length*100)+'%';
+  const badge=document.getElementById('exBadge');
+  badge.textContent=q.exType;
+  badge.className='ex-type-badge'+(q.type.includes('ver')?' ver':' th');
+  document.getElementById('sitTag').textContent=ph.sit_nom.slice(ph.sit_nom.indexOf(' ')+1);
+  document.getElementById('niveauBadge').textContent='⭐'.repeat(ph.niveau);
+  renderStreak();
+
+  const qc=document.getElementById('qCard');
+  const az=document.getElementById('aZone');
+  const formelTag=ph.formel===true?'<span class="formel-tag tag-formel">FORMEL</span>':ph.formel===false?'<span class="formel-tag tag-informel">INFORMEL</span>':'';
+
+  if(q.type==='qcm_ver'){
+    qc.innerHTML='<div class="phrase-ru">'+ph.ru+formelTag+'</div><div class="q-label">Quelle est la traduction de cette phrase ?</div>';
+    _qOpts=[...q.options]; _qCorrect=q.correct;
+    az.innerHTML='<div class="options">'+q.options.map((o,i)=>'<button class="opt-btn" onclick="pickOpt('+i+')"><span class="opt-letter">'+String.fromCharCode(65+i)+'</span>'+o+'</button>').join('')+'</div>';
+    if(modes.chrono) startChrono(20);
+
+  } else if(q.type==='qcm_th'){
+    qc.innerHTML='<div class="phrase-fr">'+ph.fr+formelTag+'</div><div class="q-label">Quelle est la phrase russe correspondante ?</div>';
+    _qOpts=[...q.options]; _qCorrect=q.correct;
+    az.innerHTML='<div class="options">'+q.options.map((o,i)=>'<button class="opt-btn" onclick="pickOpt('+i+')"><span class="opt-letter">'+String.fromCharCode(65+i)+'</span>'+o+'</button>').join('')+'</div>';
+    if(modes.chrono) startChrono(20);
+
+  } else if(q.type==='compl_ver'){
+    qc.innerHTML='<div class="phrase-ru">'+ph.ru+formelTag+'</div><div class="q-label">Traduis cette phrase entière en français :</div>';
+    az.innerHTML='<textarea class="ver-input" id="verInp" rows="3" placeholder="Écris la traduction complète..." autocomplete="off" spellcheck="true"></textarea><button class="btn-primary" id="checkBtn" onclick="answerComplVer()">VÉRIFIER</button>';
+    setTimeout(()=>{const e=document.getElementById('verInp');if(e)e.focus();},100);
+
+  } else if(q.type==='compl_th'){
+    const trou=ph.trous[0];
+    const nbLabel=trou.nb>1?' <span class="nb-mots">('+trou.nb+' mots)</span>':'';
+    const phBlanks=ph.ru.replace(trou.mots,'___');
+    qc.innerHTML='<div class="phrase-fr">'+ph.fr+formelTag+'</div>'
+      +'<div class="phrase-ru" style="font-size:19px;color:var(--text);margin-top:8px">'+phBlanks+'</div>'
+      +'<div class="q-label">Complète le(s) mot(s) manquant(s) :'+nbLabel+'</div>';
+    az.innerHTML='<div class="trous-zone"><div class="trou-row">'
+      +'<input class="trou-input" id="trou_0" type="text" placeholder="'+(trou.nb>1?trou.nb+' mots...':'mot en russe...')+'" autocomplete="off" autocorrect="off" spellcheck="false">'
+      +'</div></div><button class="btn-primary" id="checkBtn" onclick="answerComplTh()">VÉRIFIER</button>';
+    setTimeout(()=>{const e=document.getElementById('trou_0');if(e)e.focus();},100);
+    document.getElementById('trou_0').addEventListener('keydown',e=>{if(e.key==='Enter')answerComplTh();});
+  }
+}
+
+function answerQCM(btn,chosen,correct){
+  if(answered) return; answered=true; stopChrono();
+  document.querySelectorAll('.opt-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(_qOpts[i]===correct) b.classList.add('reveal');
+  });
+  const ok=chosen===correct;
+  btn.classList.add(ok?'correct':'wrong');
+  const q=session.qs[session.cur];
+  recordResult(q,ok);
+  streakHistory.push(ok); renderStreak();
+  if(ok) session.right++; else session.wrong++;
+  updateExScore(); showFeedback(ok,q);
+}
+
+function answerComplVer(){
+  if(answered) return;
+  const inp=document.getElementById('verInp');
+  if(!inp) return;
+  const val=inp.value.trim();
+  answered=true; inp.disabled=true; stopChrono();
+  const q=session.qs[session.cur];
+  const normalize=s=>s.toLowerCase().replace(/\s+/g,' ').replace(/[.,!?]/g,'').trim();
+  const ok=normalize(val)===normalize(q.correct);
+  inp.classList.add(ok?'correct':'wrong');
+  const btn=document.getElementById('checkBtn'); if(btn)btn.disabled=true;
+  recordResult(q,ok);
+  streakHistory.push(ok); renderStreak();
+  if(ok) session.right++; else session.wrong++;
+  updateExScore(); showFeedback(ok,q);
+}
+
+function answerComplTh(){
+  if(answered) return;
+  const inp=document.getElementById('trou_0');
+  if(!inp) return;
+  const val=inp.value.trim();
+  answered=true; inp.disabled=true; stopChrono();
+  const q=session.qs[session.cur];
+  const correct=q.trous[0].mots;
+  const normalize=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+  const ok=normalize(val)===normalize(correct);
+  inp.classList.add(ok?'correct':'wrong');
+  const btn=document.getElementById('checkBtn'); if(btn)btn.disabled=true;
+  recordResult(q,ok);
+  streakHistory.push(ok); renderStreak();
+  if(ok) session.right++; else session.wrong++;
+  updateExScore(); showFeedback(ok,q);
+}
+
+function recordResult(q,ok){
+  const key=q.ph.sit_id+'|'+q.ph.ru;
+  if(!phraseStats[key]) phraseStats[key]={r:0,w:0};
+  if(ok) phraseStats[key].r++; else phraseStats[key].w++;
+  if(session.statsBySit&&session.statsBySit[q.ph.sit_id]){
+    if(ok) session.statsBySit[q.ph.sit_id].r++; else session.statsBySit[q.ph.sit_id].w++;
+  }
+  if(!ok){
+    const ex=errorList.findIndex(e=>e.ph&&e.ph.ru===q.ph.ru);
+    if(ex>=0) errorList[ex].count++;
+    else errorList.push({ph:q.ph,count:1});
+  }
+  updateSrs(key,ok);
+  updateErrBadge(); updateReviewBtn(); saveState();
+}
+
+function showFeedback(ok,q){
+  const zone=document.getElementById('fbZone');
+  zone.classList.remove('hidden');
+  zone.className='feedback '+(ok?'correct-fb':'wrong-fb');
+  const ph=q.ph;
+  const correctDisplay=q.correct||ph.fr;
+  let html='<div class="fb-title '+(ok?'ok':'ko')+'">'+(ok?'✓ CORRECT':'✗ INCORRECT')+'</div>';
+  if(!ok) html+='<div class="fb-body">Bonne réponse : <strong>'+correctDisplay+'</strong></div>';
+  if(q.type==='compl_th'&&!ok) html+='<div class="fb-body">Mot(s) attendu(s) : <strong>'+q.trous[0].mots+'</strong></div>';
+  html+='<div class="fb-ru">'+ph.ru+'</div><div class="fb-fr">'+ph.fr+'</div>';
+  if(ph.note) html+='<div class="fb-note">💡 '+ph.note+'</div>';
+  zone.innerHTML=html;
+  document.getElementById('nextBtn').classList.remove('hidden');
+  document.getElementById('homeBtn').classList.remove('hidden');
+}
+
+function renderStreak(){
+  document.getElementById('streakBar').innerHTML=streakHistory.slice(-10).map(ok=>'<div class="s-dot '+(ok?'ok':'ko')+'"></div>').join('');
+}
+function updateExScore(){
+  document.getElementById('exR').textContent=session.right;
+  document.getElementById('exW').textContent=session.wrong;
+}
+
+function startSession(isReview){
+  const pool=buildPool();
+  if(!pool.length&&!isReview){alert('Aucune phrase avec ces filtres !');return;}
+  if(isReview&&!errorList.length){alert('Aucune erreur à réviser !');return;}
+  const n=parseInt(document.getElementById('numQ').value);
+  const statsBySit={};
+  SITUATIONS.forEach(s=>{statsBySit[s.id]={r:0,w:0};});
+  session={qs:buildQuestions(pool,n,isReview),cur:0,right:0,wrong:0,isReview,statsBySit};
+  if(!session.qs.length){alert('Impossible de générer des questions.');return;}
+  document.getElementById('exR').textContent=0;
+  document.getElementById('exW').textContent=0;
+  show('exScreen'); renderQ();
+}
+
+function nextQ(){
+  answered=false;
+  session.cur++;
+  if(session.cur>=session.qs.length){showResult();return;}
+  renderQ();
+}
+
+function showResult(){
+  show('resultScreen');
+  const total=session.right+session.wrong;
+  const pct=total>0?Math.round(session.right/total*100):0;
+  document.getElementById('resPct').textContent=pct+'%';
+  document.getElementById('resR').textContent=session.right;
+  document.getElementById('resW').textContent=session.wrong;
+  document.getElementById('resMsg').textContent=pct>=90?'🏆 Excellent !':pct>=70?'👍 Bien !':pct>=50?'📚 Continue !':'💪 Encore !';
+  const details=Object.entries(session.statsBySit).filter(([,s])=>s.r+s.w>0).map(([id,s])=>{
+    const sit=SITUATIONS.find(x=>x.id===id);
+    const p=Math.round(s.r/(s.r+s.w)*100);
+    const col=p>=80?'var(--green)':p>=50?'var(--gold)':'var(--red)';
+    return '<div class="stats-row"><div class="stats-lbl">'+(sit?sit.nom:'?')+'</div>'
+      +'<div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:'+p+'%;background:'+col+'"></div></div>'
+      +'<div class="stats-pct">'+p+'%</div></div>';
+  }).join('');
+  document.getElementById('resDetails').innerHTML=details;
+  document.getElementById('replayErrBtn').style.display=errorList.length>0?'block':'none';
+  const gr=Object.values(phraseStats).reduce((a,v)=>a+(v.r||0),0);
+  const gw=Object.values(phraseStats).reduce((a,v)=>a+(v.w||0),0);
+  document.getElementById('scoreRight').textContent=gr;
+  document.getElementById('scoreWrong').textContent=gw;
+}
+
+function startChrono(sec){
+  stopChrono();
+  let left=sec;
+  document.getElementById('chronoWrap').classList.remove('hidden');
+  updateChronoDisplay(left,sec);
+  chronoTimer=setInterval(()=>{left--;updateChronoDisplay(left,sec);if(left<=0){stopChrono();timeOut();}},1000);
+}
+function stopChrono(){
+  if(chronoTimer){clearInterval(chronoTimer);chronoTimer=null;}
+  document.getElementById('chronoWrap').classList.add('hidden');
+}
+function updateChronoDisplay(left,total){
+  const pct=left/total*100;
+  const col=pct>50?'var(--green)':pct>25?'var(--gold)':'var(--red)';
+  document.getElementById('chronoBar').style.width=pct+'%';
+  document.getElementById('chronoBar').style.background=col;
+  document.getElementById('chronoNum').textContent=left;
+  document.getElementById('chronoNum').style.color=col;
+}
+function timeOut(){
+  if(answered) return; answered=true;
+  const q=session.qs[session.cur];
+  recordResult(q,false);
+  streakHistory.push(false); renderStreak();
+  session.wrong++; updateExScore();
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  const inp=document.getElementById('verInp'); if(inp)inp.disabled=true;
+  const inp2=document.getElementById('trou_0'); if(inp2)inp2.disabled=true;
+  const zone=document.getElementById('fbZone');
+  zone.classList.remove('hidden');
+  zone.className='feedback wrong-fb';
+  zone.innerHTML='<div class="fb-title ko">⏱ TEMPS ÉCOULÉ !</div><div class="fb-ru">'+q.ph.ru+'</div><div class="fb-fr">'+q.ph.fr+'</div>';
+  document.getElementById('nextBtn').classList.remove('hidden');
+  document.getElementById('homeBtn').classList.remove('hidden');
+}
+
+function updateErrBadge(){
+  const b=document.getElementById('errBadge');
+  if(errorList.length>0){b.style.display='inline-flex';b.textContent=errorList.length;}
+  else b.style.display='none';
+}
+
+function renderErrTab(){
+  const div=document.getElementById('errContent');
+  if(!errorList.length){div.innerHTML='<div class="empty-state">🎉 Aucune erreur !</div>';return;}
+  const sorted=[...errorList].sort((a,b)=>b.count-a.count);
+  div.innerHTML='<div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:2px;margin-bottom:12px">'+errorList.length+' PHRASE(S) À RETRAVAILLER</div>'
+    +sorted.map(e=>'<div class="error-item"><div class="error-ru">'+(e.ph?e.ph.ru:'?')+'</div>'
+      +'<div class="error-fr">'+(e.ph?e.ph.fr:'?')+'</div>'
+      +'<div class="error-meta"><span class="error-sit">'+(e.ph?e.ph.sit_nom:'')+'</span>'
+      +'<span class="error-count">✗ '+e.count+'</span></div></div>').join('')
+    +'<button class="btn-primary" onclick="startSession(true)" style="margin-top:16px">🔁 RÉVISER →</button>'
+    +'<button class="btn-danger" onclick="clearErrors()">Effacer la liste</button>';
+}
+
+function clearErrors(){
+  if(confirm('Effacer la liste des erreurs ?')){errorList=[];updateErrBadge();updateReviewBtn();saveState();renderErrTab();}
+}
+
+function renderStatTab(){
+  const div=document.getElementById('statContent');
+  const total=Object.values(phraseStats).reduce((a,v)=>a+(v.r||0)+(v.w||0),0);
+  if(!total){div.innerHTML='<div class="empty-state">Lance une session<br>pour voir tes stats.</div>';return;}
+  const gr=Object.values(phraseStats).reduce((a,v)=>a+(v.r||0),0);
+  const gpct=Math.round(gr/total*100);
+  const sitStats=SITUATIONS.map(s=>{
+    const keys=Object.keys(phraseStats).filter(k=>k.startsWith(s.id+'|'));
+    const r=keys.reduce((a,k)=>a+(phraseStats[k].r||0),0);
+    const w=keys.reduce((a,k)=>a+(phraseStats[k].w||0),0);
+    return {nom:s.nom,r,w,total:r+w};
+  }).filter(x=>x.total>0);
+  let html='<div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);letter-spacing:2px;margin-bottom:12px">GLOBAL — '+total+' QUESTIONS</div>'
+    +'<div class="stats-row"><div class="stats-lbl">Score global</div>'
+    +'<div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:'+gpct+'%;background:'+(gpct>=80?'var(--green)':gpct>=50?'var(--gold)':'var(--red)')+'"></div></div>'
+    +'<div class="stats-pct">'+gpct+'%</div></div>'
+    +'<div style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);margin:4px 0 14px">'+gr+' ✓ · '+(total-gr)+' ✗</div>';
+  sitStats.forEach(s=>{
+    const p=Math.round(s.r/s.total*100);
+    const col=p>=80?'var(--green)':p>=50?'var(--gold)':'var(--red)';
+    html+='<div class="stats-row"><div class="stats-lbl">'+s.nom+'</div>'
+      +'<div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:'+p+'%;background:'+col+'"></div></div>'
+      +'<div class="stats-pct">'+p+'%</div></div>';
+  });
+  div.innerHTML=html;
+}
+
+function renderListeTab(){
+  const div=document.getElementById('listeContent');
+  let html='';
+  for(const sit of SITUATIONS){
+    html+='<div style="font-family:var(--font-mono);font-size:9px;letter-spacing:2px;color:var(--gold);margin:16px 0 8px">'+sit.nom.toUpperCase()+'</div>';
+    html+=sit.phrases.map(ph=>{
+      const tag=ph.formel===true?'<span class="formel-tag tag-formel">F</span>':ph.formel===false?'<span class="formel-tag tag-informel">I</span>':'';
+      return '<div class="error-item"><div class="error-ru">'+ph.ru+' '+tag+'</div>'
+        +'<div class="error-fr">'+ph.fr+'</div>'
+        +(ph.note?'<div style="font-size:10px;color:var(--text-dim);font-style:italic;margin-top:3px">💡 '+ph.note+'</div>':'')
+        +'</div>';
+    }).join('');
+  }
+  div.innerHTML=html;
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderSitGrid();
+  loadState();
+  renderErrTab();
+  renderStatTab();
+});
+
+</script>
+</body>
+</html>
